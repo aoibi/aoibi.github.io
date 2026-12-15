@@ -9,7 +9,7 @@ const DESCRIPTION = '短いログ。その日に学んだこと、気づいた�
 const logs = (await getLogs()).reverse();
 ---
 <Base title={`短いログ - ${SITE_TITLE}`} description={DESCRIPTION} image="/og/logs.png">
-<main>
+<main id="main">
 <article class="card">
   <h1>短いログ</h1>
   <p class="sub">その日に学んだこと、気づいたことを、短く。<span class="sep">／</span><a class="link" href="/rss.xml">RSS</a></p>

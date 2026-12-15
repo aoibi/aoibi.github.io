@@ -60,7 +60,8 @@ const alts = {
   </script>
 </Fragment>
 <div id="album">
-  <div class="stage">
+  <h1 class="sr-only">{SITE_TITLE}</h1>
+  <div class="stage" id="main">
     <div class="case-box">
     <button class="case" type="button" aria-controls="booklet" aria-label="CDをひらく">
       <span class="tray"><span class="disc" id="disc"><span class="disc-title"><span class="num">{currentYear}.{currentMonth}</span>{currentTitle && <span class="t">『{currentTitle}』</span>}</span></span></span>
@@ -108,9 +109,9 @@ const alts = {
           </div>
           <p class="latest"><b>最新</b>{latest.href ? <a class="link" href={latest.href}>{latest.title}</a> : <span>{latest.title}</span>}</p>
 
-          <div class="tabs" role="tablist">
+          <div class="tabs" role="tablist" aria-label="つみあげの種類">
             {tabs.map((tab, i) => (
-              <button class="tab" role="tab" id={`tab-${tab.id}`} aria-controls={`panel-${tab.id}`} aria-selected={i === 0 ? 'true' : 'false'}>
+              <button class="tab" role="tab" id={`tab-${tab.id}`} aria-controls={`panel-${tab.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
                 {tab.label}<span class="n num">{countOf(tab.groups)}</span>
               </button>
             ))}
@@ -226,7 +227,9 @@ const alts = {
   openBtn.addEventListener('click', () => setOpen(true));
   closeBtn.addEventListener('click', () => {
     setOpen(false);
-    caseBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    caseBtn.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+    caseBtn.focus({ preventScroll: true }); // 閉じるボタンは消えるので、操作の場所をケースに戻す
   });
   // 最初の状態は、上の小さなスクリプトが決めている。記憶するのはボタンを押したときだけ
   applyOpen(album.classList.contains('is-open'));
@@ -242,12 +245,22 @@ const alts = {
     tabs.forEach((other) => {
       const on = other === tab;
       other.setAttribute('aria-selected', String(on));
+      other.tabIndex = on ? 0 : -1;
       document.getElementById(other.getAttribute('aria-controls')!)!.hidden = !on;
     });
   };
   tabs.forEach((tab) => tab.addEventListener('click', () => {
     selectTab(tab);
     remember('tab', tab.id);
+  }));
+  // 左右の矢印キーでとなりのタブへ（タブの標準の操作）
+  tabs.forEach((tab, i) => tab.addEventListener('keydown', (e) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = tabs[(i + step + tabs.length) % tabs.length];
+    next.click();
+    next.focus();
   }));
   // 描く前に戻したタブを、hidden にも反映する（上の小さなスクリプトの style を外す）
   const savedTab = recall('tab');

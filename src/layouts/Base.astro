@@ -81,6 +81,7 @@ const structured = jsonLd ?? {
 <script type="application/ld+json" set:html={JSON.stringify(structured)} />
 </head>
 <body>
+<a class="skip" href="#main">本文へ</a>
 <a class="name" href="/">あおいび</a>
 {bodyHtml !== null ? <Fragment set:html={bodyHtml} /> : <slot />}
 <!-- アクセス解析（Cloudflare Web Analytics）。cookie を使わず、個人を特定しない。トークンは公開用。出し入れしたらプライバシーポリシーも直す -->
@@ -111,6 +112,13 @@ const structured = jsonLd ?? {
   a { color: inherit; }
   button { font: inherit; color: inherit; }
   img { max-width: 100%; height: auto; }
+
+  /* キーボードで操作しているときだけ、いまいる場所を青い線で示す */
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  /* 本文へとぶリンク：キーボードで選んだときだけ出る */
+  .skip { position: absolute; z-index: 10; top: 8px; left: 8px; padding: 6px 14px; background: var(--white); border: 1px solid var(--black); font-size: 13px; text-decoration: none; transform: translateY(-200%); }
+  .skip:focus { transform: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   .name { position: absolute; top: 20px; left: 24px; font-weight: 500; font-size: 17px; text-decoration: none; letter-spacing: .2em; }
 

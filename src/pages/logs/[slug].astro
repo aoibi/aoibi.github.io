@@ -34,7 +34,7 @@ const jsonLd = {
 };
 ---
 <Base title={`${title} - 短いログ - ${SITE_TITLE}`} description={description} type="article" image={image} jsonLd={jsonLd}>
-<main>
+<main id="main">
 <article class="card">
   <p class="kicker"><a href="/logs/">短いログ</a>{draft && <span class="draft">下書き</span>}</p>
   <h1>{title}</h1>
@@ -81,9 +81,17 @@ const jsonLd = {
   /* 本文の見た目は記事と同じ（src/pages/posts/[slug].astro と揃える） */
   :where(.post-body) :global(p) { margin: 0 0 1.85em; }
   :where(.post-body) :global(h2) { font-size: 18px; font-weight: 500; margin: 2.4em 0 .8em; padding-bottom: 6px; border-bottom: 1px solid var(--line); letter-spacing: .08em; }
+  :where(.post-body) :global(h3) { font-size: 16px; font-weight: 500; margin: 2em 0 .6em; }
   :where(.post-body) :global(ul), :where(.post-body) :global(ol) { padding-left: 1.4em; margin: 0 0 1.85em; }
   :where(.post-body) :global(a) { text-decoration: none; border-bottom: 1px solid var(--blue); }
   :where(.post-body) :global(blockquote) { margin: 0 0 1.85em; padding: 2px 0 2px 16px; border-left: 2px solid var(--blue); color: var(--quote); }
+  :where(.post-body) :global(blockquote > :last-child) { margin-bottom: 0; }
+  :where(.post-body) :global(hr) { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+  /* 表：罫線だけ。狭い画面では表の中だけ横に動く */
+  :where(.post-body) :global(table) { display: block; width: 100%; margin: 0 0 1.85em; border-collapse: collapse; border-top: 1px solid var(--black); font-size: 14px; line-height: 1.7; overflow-x: auto; }
+  :where(.post-body) :global(th), :where(.post-body) :global(td) { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  :where(.post-body) :global(th) { font-size: 12px; font-weight: 500; letter-spacing: .08em; color: var(--gray); }
+  :where(.post-body) :global(td:first-child) { min-width: 6.5em; font-weight: 500; }
   :where(.post-body) :global(code) { font-family: var(--num); font-size: .9em; background: var(--code-bg); padding: 1px 5px; border-radius: 2px; }
   :where(.post-body) :global(pre) { overflow-x: auto; padding: 14px 16px; line-height: 1.7; border-radius: 2px; margin: 0 0 1.85em; }
   :where(.post-body) :global(pre code) { background: none; padding: 0; }
