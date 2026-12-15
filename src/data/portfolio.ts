@@ -7,6 +7,8 @@ export type Work = {
   href: string;
   /** 補足のリンク（作ったときの記事など） */
   more?: { label: string; href: string };
+  /** 作品ページのファイル名（src/content/works/<page>.md）。公開されていれば「くわしく」を出す */
+  page?: string;
 };
 
 export const portfolio: Work[] = [

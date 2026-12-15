@@ -34,4 +34,33 @@ const logs = defineCollection({
   }),
 });
 
-export const collections = { posts, logs };
+
+/**
+ * 作品ページ（/work/<ファイル名>/）。作ったもの1つに1ページ。/work/ の一覧から「くわしく」でつながる。
+ * 積み上げ用の予備は ~/work/maruo-works/積み上げ予備/ に置き、公開するときに koukai-sakuhin.sh がここへ写す。
+ */
+const works = defineCollection({
+  loader: glob({ pattern: ['**/*.{md,mdx}', '!**/_*'], base: './src/content/works' }),
+  schema: z.object({
+    title: z.string(),
+    /** このページを公開した日 */
+    date: z.coerce.date(),
+    /** 作った時期（例：「2026年11月」） */
+    made: z.string(),
+    /** 1〜2文。一覧・共有の説明に使う */
+    description: z.string(),
+    /** 本体へのリンク（遊ぶ・見る・GitHub など）。上から順に出す */
+    links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
+    /** 画像（public からのパス。例：/works/kodomo/cover.jpg） */
+    image: z.string().optional(),
+    /** 動画（public からのパス）。あれば画像の代わりに出す（画像は最初のコマとして使う） */
+    video: z.string().optional(),
+    /** 動画の縦横（縦長の動画は幅を狭くする） */
+    portrait: z.boolean().default(false),
+    /** 使ったもの（短い語で） */
+    tools: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { posts, logs, works };

@@ -1,0 +1,93 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { SITE_TITLE, GITHUB_URL } from '../../consts';
+import { getWorkPages } from '../../lib/works';
+
+export async function getStaticPaths() {
+  const works = await getWorkPages();
+  return works.map((work) => ({ params: { slug: work.id }, props: { work } }));
+}
+
+const { work } = Astro.props;
+const { Content } = await render(work);
+const { title, date, made, description, links, image, video, portrait, tools, draft } = work.data;
+const ogImage = `/og/work/${work.id}.png`;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: title,
+  description,
+  datePublished: date.toISOString(),
+  inLanguage: 'ja',
+  image: new URL(ogImage, Astro.site).href,
+  mainEntityOfPage: url,
+  author: { '@type': 'Person', name: SITE_TITLE, url: Astro.site!.href, sameAs: [GITHUB_URL] },
+};
+---
+<Base title={`${title} - 作ったもの - ${SITE_TITLE}`} description={description} type="article" image={ogImage} jsonLd={jsonLd}>
+<main>
+<article class="card">
+  <p class="kicker"><a href="/work/">作ったもの</a>{draft && <span class="draft">下書き</span>}</p>
+  <h1>{title}</h1>
+  <p class="sub">{made}に作成<span class="sep">／</span>{SITE_TITLE}</p>
+  <p class="lead">{description}</p>
+
+  {video ? (
+    <video class:list={['media', { portrait }]} src={video} poster={image} controls playsinline loop muted preload="metadata"></video>
+  ) : image && (
+    <img class="media" src={image} alt={title} loading="eager" decoding="async" />
+  )}
+
+  {links.length > 0 && (
+    <ul class="links">
+      {links.map((l) => <li><a class="btn" href={l.href}>{l.label} →</a></li>)}
+    </ul>
+  )}
+
+  <div class="post-body">
+    <Content />
+  </div>
+
+  {tools.length > 0 && <p class="tools"><span>使ったもの</span>{tools.join('・')}</p>}
+
+  <div class="foot">
+    <p><a class="link" href="/work/">← 作ったものの一覧</a></p>
+    <p><a class="link" href="/?open=1">← トップにもどる</a></p>
+  </div>
+</article>
+</main>
+</Base>
+
+<style>
+  .card { max-width: 40em; margin: 0 auto; padding: 96px 24px 48px; line-height: 1.85; }
+  .kicker { margin: 0; padding-bottom: 16px; border-bottom: 1px solid var(--black); font-size: 12px; letter-spacing: .2em; color: var(--blue); font-weight: 500; }
+  .kicker a { text-decoration: none; }
+  .draft { margin-left: 10px; padding: 0 6px; border: 1px solid var(--blue); letter-spacing: .1em; }
+  h1 { font-size: 22px; font-weight: 500; margin: 28px 0 4px; letter-spacing: .08em; line-height: 1.6; }
+  .sub { font-size: 12px; color: var(--gray); margin: 0 0 20px; letter-spacing: .05em; }
+  .sep { margin: 0 .6em; }
+  .lead { margin: 0 0 24px; font-size: 15px; }
+
+  .media { display: block; width: 100%; height: auto; margin: 0 0 20px; border: 1px solid var(--line); background: #000; }
+  .media.portrait { width: min(100%, 360px); margin-left: auto; margin-right: auto; }
+
+  .links { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 32px; padding: 0; }
+  .links .btn { display: inline-block; text-decoration: none; padding: 8px 20px; font-size: 14px; }
+
+  .tools { margin: 8px 0 0; font-size: 13px; color: var(--text-2); }
+  .tools span { margin-right: 1em; font-size: 11px; letter-spacing: .2em; color: var(--blue); }
+
+  .foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--gray); }
+  .foot a { color: var(--black); }
+
+  /* 本文の見た目は記事・ログと同じ */
+  :where(.post-body) :global(p) { margin: 0 0 1.85em; }
+  :where(.post-body) :global(h2) { font-size: 18px; font-weight: 500; margin: 2.4em 0 .8em; padding-bottom: 6px; border-bottom: 1px solid var(--line); letter-spacing: .08em; }
+  :where(.post-body) :global(ul), :where(.post-body) :global(ol) { padding-left: 1.4em; margin: 0 0 1.85em; }
+  :where(.post-body) :global(a) { text-decoration: none; border-bottom: 1px solid var(--blue); }
+  :where(.post-body) :global(code) { font-family: var(--num); font-size: .9em; background: var(--code-bg); padding: 1px 5px; border-radius: 2px; }
+  :where(.post-body) :global(img), :where(.post-body) :global(video) { display: block; max-width: 100%; height: auto; margin: 0 auto 1.85em; }
+</style>

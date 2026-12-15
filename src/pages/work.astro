@@ -3,6 +3,15 @@ import Base from '../layouts/Base.astro';
 import { SITE_TITLE, CONTACT_URL } from '../consts';
 import { services } from '../data/services';
 import { portfolio } from '../data/portfolio';
+import { getWorkPages } from '../lib/works';
+
+// 作品ページ（公開済み）。一覧の作品にあれば「くわしく」を出し、一覧にない作品は上に足す
+const workPages = await getWorkPages();
+const pageIds = new Set(workPages.map((w) => w.id));
+const extra = workPages
+  .filter((w) => !portfolio.some((p) => p.page === w.id))
+  .map((w) => ({ title: w.data.title, text: w.data.description, href: `/work/${w.id}/`, more: undefined, page: undefined }));
+const items = [...extra, ...portfolio];
 
 /** 返信の目安 */
 const REPLY_WITHIN = '3日以内';
@@ -25,10 +34,10 @@ const REPLY_WITHIN = '3日以内';
   <section>
     <h2>作ったもの</h2>
     <ul class="list">
-      {portfolio.map((w) => (
+      {items.map((w) => (
         <li>
           <b><a href={w.href}>{w.title}</a></b>
-          <span>{w.text}{w.more && <a class="more" href={w.more.href}>{w.more.label} →</a>}</span>
+          <span>{w.text}{w.page && pageIds.has(w.page) && <a class="more" href={`/work/${w.page}/`}>くわしく →</a>}{w.more && <a class="more" href={w.more.href}>{w.more.label} →</a>}</span>
         </li>
       ))}
     </ul>
