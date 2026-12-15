@@ -37,7 +37,7 @@ const logs = defineCollection({
 
 /**
  * 作品ページ（/work/<ファイル名>/）。作ったもの1つに1ページ。/work/ の一覧から「くわしく」でつながる。
- * 積み上げ用の予備は ~/work/maruo-works/積み上げ予備/ に置き、公開するときに koukai-sakuhin.sh がここへ写す。
+ * 積み上げ用の予備は ~/work/aoibi/積み上げ予備/ に置き、公開するときに koukai-sakuhin.sh がここへ写す。
  */
 const works = defineCollection({
   loader: glob({ pattern: ['**/*.{md,mdx}', '!**/_*'], base: './src/content/works' }),

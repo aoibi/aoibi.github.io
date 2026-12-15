@@ -26,5 +26,5 @@ npm run build    # dist/ に書き出し
 
 ## ほかの作品
 
-- [feed2wp-draft](https://github.com/maruo-works/feed2wp-draft)：新着フィードから記事の下書きを作り、WordPress に下書き保存する
-- [xlsx-month-roll](https://github.com/maruo-works/xlsx-month-roll)：Excel の月の表記と日付を、書式を崩さずに次の月へ進める
+- [feed2wp-draft](https://github.com/aoibi/feed2wp-draft)：新着フィードから記事の下書きを作り、WordPress に下書き保存する
+- [xlsx-month-roll](https://github.com/aoibi/xlsx-month-roll)：Excel の月の表記と日付を、書式を崩さずに次の月へ進める
