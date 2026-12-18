@@ -50,7 +50,7 @@ export type OgInput = {
 export async function renderOg({ kicker, title, foot }: OgInput): Promise<Buffer> {
   const name = 'あおいび';
   const [mincho, courier, src] = await Promise.all([
-    loadFont('Shippori Mincho B1', 500, `${kicker}${title}${name}`),
+    loadFont('Zen Old Mincho', 500, `${kicker}${title}${name}`),
     loadFont('Courier Prime', 400, foot),
     jacketPhoto(),
   ]);

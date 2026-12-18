@@ -21,8 +21,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 const favicon = await getImage({ src: icon, width: 64, height: 64, format: 'png' });
 const touchIcon = await getImage({ src: icon, width: 180, height: 180, format: 'png' });
-// 日本語の書体は自分のサイトから配ると全ページに約250個の @font-face が入り遅くなる（速さ 97→68）ので Google から読む
-const MINCHO_BASE = 'https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500&display=swap';
+// 和文は Zen Old Mincho・英字は Cormorant Garamond（2026-12-18 本人）。日本語の書体は自分のサイトから配ると全ページに約250個の @font-face が入り遅くなる（速さ 97→68）ので Google から読む
+const MINCHO_BASE = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Zen+Old+Mincho:wght@400;500&display=swap';
 // fontSubset のときは本文を先に描いて、出てくる文字だけを Google に頼む（text=）。足りない字があると別の書体で出るので、本文の文字から機械的に集める
 let bodyHtml: string | null = null;
 let MINCHO_URL = MINCHO_BASE;
@@ -97,7 +97,7 @@ const structured = jsonLd ?? {
     --code-bg: #f3f4f7; --quote: #444; --text-2: #333;
     /* CD のケース・帯・裏面の色（実物なので、ダークでも変えない） */
     --paper: #fff; --ink: #0b0d14; --ink-gray: #6b7079;
-    --font: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    --font: "Cormorant Garamond", "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
     --num: var(--font-courier);
     --ease: cubic-bezier(.3, .7, .2, 1);
   }
