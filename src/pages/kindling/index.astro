@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+const RULES = [
+  ['Answered', "Replied on work that belongs to someone else."],
+  ['Reviewed', "Moved someone else's work through review or testing."],
+  ['Unblocked', 'Commented shortly before blocked work started moving again.'],
+  ['Tidied', "Fixed the fields, labels or description of someone else's work."],
+  ['Connected', 'Linked related or duplicate work together.'],
+  ['Routed', 'Found the right person for work and handed it over.'],
+  ['Kept docs alive', 'Edited a Confluence page that someone else started.'],
+];
+---
+<Base lang="en" title="Kindling — quiet work, seen at the moment it matters" description="Kindling is a Forge app for Jira and Confluence that finds the quiet work that keeps a team going, and shows it at the moment it matters.">
+<main id="main">
+<article class="card">
+  <h1>Kindling</h1>
+  <p class="sub"><em>Carefully. Quietly. Unceasingly.</em></p>
+  <p>Kindling is a Forge app for Jira and Confluence. It finds the quiet work that keeps a team going — answering someone else's question, reviewing, unblocking, tidying, connecting related work, routing work to the right person, and keeping pages alive — and shows it at the moment it matters.</p>
+
+  <h2>Three promises</h2>
+  <ol>
+    <li><strong>One yardstick for everyone.</strong> Seven plain rules, shown inside the app, read every person the same way.</li>
+    <li><strong>Nothing is ranked.</strong> No scores, no leaderboards, no comparison between people.</li>
+    <li><strong>Your trail is yours.</strong> Each person sees only their own trail and chooses what to hand over.</li>
+  </ol>
+
+  <h2>What it does</h2>
+  <ul>
+    <li><strong>Your trail</strong> — a Jira page that draws your quiet moments as a star chart, one ring per kind of work. The page follows the time of day: dawn, day, dusk and night.</li>
+    <li><strong>Hand over</strong> — choose moments and create a calm record page in Confluence for a 1:1 or a review.</li>
+    <li><strong>Quiet hands</strong> — an issue panel showing who quietly helped, in the order they first helped. No counts.</li>
+    <li><strong>Rovo agent</strong> — ask "What quiet work did I do this month?" and get an answer from the same data, never invented.</li>
+  </ul>
+
+  <h2>The seven rules</h2>
+  <ul>
+    {RULES.map(([k, r]) => <li><strong>{k}</strong> — {r}</li>)}
+  </ul>
+
+  <h2>Data</h2>
+  <p>Kindling runs entirely on Atlassian Forge and sends nothing outside your Atlassian site. It reads only what you can already see, and stores only the IDs of the moments you chose to hand over.</p>
+
+  <p class="nav"><a class="link" href="/kindling/privacy/">Privacy</a>　／　<a class="link" href="/kindling/terms/">Terms of Use</a></p>
+  <p class="date">A project for Codegeist 2026, by aoibi.</p>
+</article>
+</main>
+</Base>
+
+<style>
+  .card { max-width: 40em; margin: 0 auto; padding: 96px 24px 48px; line-height: 1.8; }
+  h1 { font-size: 26px; font-weight: 500; margin: 0 0 4px; letter-spacing: .06em; padding-bottom: 16px; border-bottom: 1px solid var(--black); }
+  .sub { font-size: 13px; color: var(--gray); margin: 12px 0 28px; }
+  h2 { font-size: 18px; font-weight: 500; margin: 2em 0 .4em; letter-spacing: .04em; }
+  p, ul, ol { margin: 0 0 1.2em; font-size: 16px; }
+  ul, ol { padding-left: 1.4em; }
+  li { margin-bottom: .4em; }
+  article a:not(.link) { text-decoration: none; border-bottom: 1px solid var(--blue); }
+  .date { margin-top: 2.4em; font-size: 13px; color: var(--gray); }
+  .nav { font-size: 14px; }
+</style>

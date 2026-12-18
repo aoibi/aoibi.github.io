@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+const UPDATED = '2026-12-18';
+---
+<Base lang="en" title="Kindling — Terms of Use" description="Terms of use for Kindling, a Forge app for Jira and Confluence.">
+<main id="main">
+<article class="card">
+  <h1>Kindling — Terms of Use</h1>
+  <p class="sub">Last updated: {UPDATED}</p>
+  <p>Kindling is provided free of charge, "as is", without warranty of any kind. It is a hackathon project for Codegeist 2026. You may install and use it on your Atlassian site. The author is not liable for any loss arising from its use. These terms may change; the date above shows the latest version.</p>
+  <p class="nav"><a class="link" href="/kindling/">← Kindling</a>　／　<a class="link" href="/kindling/privacy/">Privacy</a></p>
+</article>
+</main>
+</Base>
+
+<style>
+  .card { max-width: 40em; margin: 0 auto; padding: 96px 24px 48px; line-height: 1.8; }
+  h1 { font-size: 26px; font-weight: 500; margin: 0 0 4px; letter-spacing: .06em; padding-bottom: 16px; border-bottom: 1px solid var(--black); }
+  .sub { font-size: 13px; color: var(--gray); margin: 12px 0 28px; }
+  h2 { font-size: 18px; font-weight: 500; margin: 2em 0 .4em; letter-spacing: .04em; }
+  p, ul, ol { margin: 0 0 1.2em; font-size: 16px; }
+  ul, ol { padding-left: 1.4em; }
+  li { margin-bottom: .4em; }
+  article a:not(.link) { text-decoration: none; border-bottom: 1px solid var(--blue); }
+  .date { margin-top: 2.4em; font-size: 13px; color: var(--gray); }
+  .nav { font-size: 14px; }
+</style>

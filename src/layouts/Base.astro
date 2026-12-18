@@ -14,9 +14,11 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   /** 明朝をこのページに出てくる文字だけに絞る（文字の少ないページ向け。読む量が大きく減る） */
   fontSubset?: boolean;
+  /** ページの言語（英語のページは 'en'。2026-12-18 Kindling 用） */
+  lang?: 'ja' | 'en';
 }
 
-const { title, description, type = 'website', image = '/og/site.png', jsonLd, fontSubset = false } = Astro.props;
+const { title, description, type = 'website', image = '/og/site.png', jsonLd, fontSubset = false, lang = 'ja' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 const favicon = await getImage({ src: icon, width: 64, height: 64, format: 'png' });
@@ -44,12 +46,12 @@ const structured = jsonLd ?? {
   name: SITE_TITLE,
   description: SITE_DESCRIPTION,
   url: Astro.site!.href,
-  inLanguage: 'ja',
+  inLanguage: lang,
   author: person,
 };
 ---
 <!DOCTYPE html>
-<html lang="ja">
+<html lang={lang}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -68,7 +70,7 @@ const structured = jsonLd ?? {
 <meta property="og:description" content={description}>
 <meta property="og:url" content={canonical}>
 <meta property="og:site_name" content={SITE_TITLE}>
-<meta property="og:locale" content="ja_JP">
+<meta property="og:locale" content={lang === 'en' ? 'en_US' : 'ja_JP'}>
 <meta property="og:image" content={ogImage}>
 <meta property="og:image:width" content={String(OG_WIDTH)}>
 <meta property="og:image:height" content={String(OG_HEIGHT)}>
