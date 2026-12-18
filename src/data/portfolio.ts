@@ -13,6 +13,11 @@ export type Work = {
 
 export const portfolio: Work[] = [
   {
+    title: '焚き火の資格帳',
+    text: '応用情報・基本情報の勉強アプリ。IPA の公開問題を、正しい答えだけを見て覚えるカードと、プログラムを動かした表つきの問題にしました。スマホのホーム画面に置いて使えます。',
+    href: 'https://takibi-shikaku-mb68ww.pages.dev/',
+  },
+  {
     title: 'こどものいうとおり',
     text: '子どもの「言ったもん勝ち」の言葉で、大人の「ダメ」を上書きしていくゲーム。ブラウザで遊べます（まだ試作）。',
     href: 'https://maruo-works.com/kodomo/',
