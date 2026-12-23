@@ -1,5 +1,5 @@
 export const SITE_TITLE = 'あおいび';
-export const SITE_DESCRIPTION = 'あおいび（まるお）。大学生。作ったものとやったことを置いています。';
+export const SITE_DESCRIPTION = 'あおいび（まるお）。AIと一緒に、ひとつずつ形にしています。作ったものとやったことを置いています。';
 export const GITHUB_URL = 'https://github.com/aoibi';
 /** お問い合わせ（Google フォームの回答用リンク。編集用リンクは載せない） */
 export const CONTACT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdRVOjq_fh-Cs9FqydWCGJv-ISwY4HKYDDlWiTl0otXpvm9Mg/viewform';
