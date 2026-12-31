@@ -5,9 +5,13 @@ import { SITE_TITLE, SITE_DESCRIPTION, GITHUB_URL, CONTACT_URL } from '../consts
 import { monthTitles } from '../data/months';
 import { formatDate } from '../lib/date';
 import { loadItems, groupByMonth, monthKey, monthName, monthLabel, type MonthGroup } from '../lib/items';
-import beachDay from '../assets/beach-day.jpg';
-import beachEvening from '../assets/beach-evening.jpg';
-import beachNight from '../assets/beach-night.jpg';
+// ジャケットは動く映像。静止画はその最初のコマ（映像が始まった瞬間に絵が飛ばないように）
+import jacketDayPoster from '../assets/jacket-day-poster.jpg';
+import jacketEveningPoster from '../assets/jacket-evening-poster.jpg';
+import jacketNightPoster from '../assets/jacket-night-poster.jpg';
+import jacketDayVideo from '../assets/jacket-day.mp4';
+import jacketEveningVideo from '../assets/jacket-evening.mp4';
+import jacketNightVideo from '../assets/jacket-night.mp4';
 import discDay from '../assets/disc-day.jpg';
 import discEvening from '../assets/disc-evening.jpg';
 import discNight from '../assets/disc-night.jpg';
@@ -28,19 +32,20 @@ const countOf = (g: MonthGroup[]) => g.reduce((n, m) => n + m.items.length, 0);
 // 画質 70：表示の大きさ（最大でも元の半分ほど）では 80 と見分けがつかず、読む量が約 1/4 減る（2026-10-09 に 80 から下げた）
 const optimize = (src: ImageMetadata, width: number) => getImage({ src, width, format: 'webp', quality: 70 });
 const jackets = {
-  day: (await optimize(beachDay, 880)).src,
-  evening: (await optimize(beachEvening, 880)).src,
-  night: (await optimize(beachNight, 880)).src,
+  day: (await optimize(jacketDayPoster, 880)).src,
+  evening: (await optimize(jacketEveningPoster, 880)).src,
+  night: (await optimize(jacketNightPoster, 880)).src,
 };
+const videos = { day: jacketDayVideo, evening: jacketEveningVideo, night: jacketNightVideo };
 const discs = {
   day: (await optimize(discDay, 720)).src,
   evening: (await optimize(discEvening, 720)).src,
   night: (await optimize(discNight, 720)).src,
 };
 const alts = {
-  day: '星の軌跡が残る青空の下、白い砂浜で燃える青い焚き火',
-  evening: '日が沈んだ直後、星の軌跡の下の砂浜で燃える青い焚き火',
-  night: '星の軌跡の下、白い砂浜で燃える青い焚き火',
+  day: '曇り空の下、昼の湖のほとりで燃える青い焚き火',
+  evening: '日が沈んだ直後、湖のほとりで燃える青い焚き火',
+  night: '星空の下、夜の湖のほとりで燃える青い焚き火',
 };
 ---
 <Base title={SITE_TITLE} description={SITE_DESCRIPTION} fontSubset>
@@ -49,7 +54,7 @@ const alts = {
     // ジャケットの画像は時間帯で決まるので、CSS を待たずに先に取りに行く（表示の速さ。選んだ時間帯は <html data-t> に残す）
     const forced = new URLSearchParams(location.search).get('t');
     const h = new Date().getHours();
-    const t = jackets[forced] ? forced : h >= 6 && h < 17 ? 'day' : h >= 17 && h < 19 ? 'evening' : 'night';
+    const t = Object.hasOwn(jackets, forced) ? forced : h >= 6 && h < 17 ? 'day' : h >= 17 && h < 19 ? 'evening' : 'night';
     document.documentElement.dataset.t = t;
     const link = document.createElement('link');
     link.rel = 'preload';
@@ -68,7 +73,10 @@ const alts = {
       <span class="lid">
         <span class="face front">
           <img id="jacket-img" width="880" height="880" alt="">
-          <noscript><img src={jackets.night} width="880" height="880" alt={alts.night}></noscript>
+          {/* JavaScript が無いと上の img は空のまま場所だけ取り、下の絵が枠の外にずれるので隠す */}
+          <noscript><style is:inline>#jacket-img { display: none; }</style><img src={jackets.night} width="880" height="880" alt={alts.night}></noscript>
+          {/* 静止画の上に重ねる映像。飾りなので読み上げない（説明は下の img の alt）。いまの時間帯の1本だけを data-src に入れ、src は流してよいと分かってから下のスクリプトが入れる（ほかの時間帯の分や、通信を節約したい人には読ませない） */}
+          <video id="jacket-video" width="880" height="880" muted loop playsinline autoplay preload="metadata" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
           <span class="obi">
             <span class="v label num">{currentYear}.{currentMonth}</span>
             <span class="v copy">丁寧に、静かに、絶やさずに。</span>
@@ -83,7 +91,7 @@ const alts = {
     </button>
     <a class="intro" href={intro.href} aria-label={`はじめに（${intro.title}）`}>はじめに</a>
     </div>
-    <script is:inline define:vars={{ jackets, discs, alts }}>
+    <script is:inline define:vars={{ jackets, videos, discs, alts }}>
       // 最初の状態。?open=1 は開く、?open=0 は閉じる、どちらもなければ前に開いたままにした人だけ開く（動きはつけない）
       const openParam = new URLSearchParams(location.search).get('open');
       let remembered = false;
@@ -97,6 +105,7 @@ const alts = {
       img.fetchPriority = 'high';
       img.src = jackets[t];
       img.alt = alts[t];
+      document.getElementById('jacket-video').dataset.src = videos[t];
       document.getElementById('disc').style.backgroundImage = `url(${discs[t]})`;
     </script>
 
@@ -190,7 +199,7 @@ const alts = {
 
 <footer>
   <p>© {currentYear} あおいび（まるお）　／　最終更新 <span class="num">{formatDate(lastUpdated)}</span></p>
-  <p class="credit">ジャケットとCDの写真は、AI（Grok Imagine）で生成しています</p>
+  <p class="credit">ジャケット（昼・夕・夜）は、AI（Gemini）の画像にコードで動きを付けています。CDの写真は、AI（Grok Imagine）で生成しています</p>
   <p class="credit"><a href="/privacy/">プライバシーポリシー</a></p>
 </footer>
 </Base>
@@ -267,6 +276,52 @@ const alts = {
   const tab = savedTab ? [...tabs].find((t) => t.id === savedTab) : undefined;
   if (tab) selectTab(tab);
   album.querySelector('.sheet style')?.remove();
+
+  // ジャケットの映像。下に同じ絵の静止画があるので、流れ始めてから上に見せる（読み込み中・失敗・自動再生を断られたときは静止画のまま）
+  const video = album.querySelector<HTMLVideoElement>('#jacket-video')!;
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (!saveData) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let onScreen = false;
+    let covered = album.classList.contains('is-open'); // ふたが開き切っていて、ジャケットが見えない
+    // 映像（1本 約2MB）はページの読み込みが終わってから取りに行く（書体やCDの絵の表示を遅らせないように。それまでは静止画）
+    let loaded = document.readyState === 'complete';
+    // 見えていないときは止める（電池と通信の節約）。動きを減らす設定の人には流さない
+    const wanted = () => loaded && onScreen && !covered && !document.hidden && !reduce.matches;
+    const sync = () => {
+      if (!wanted()) return video.pause();
+      if (!video.getAttribute('src')) video.src = video.dataset.src!;
+      video.play().catch(() => {});
+    };
+    video.addEventListener('playing', () => {
+      if (wanted()) video.classList.add('is-playing');
+      else video.pause(); // 読み込んでいる間に見えなくなった
+    });
+    video.addEventListener('error', () => video.classList.remove('is-playing'));
+    new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      sync();
+    }).observe(album.querySelector('.case-box')!);
+    document.addEventListener('visibilitychange', sync);
+    if (!loaded) window.addEventListener('load', () => { loaded = true; sync(); }, { once: true });
+    reduce.addEventListener('change', () => {
+      if (reduce.matches) video.classList.remove('is-playing');
+      sync();
+    });
+    // 開くときは、ふたが回り切ってから（.lid の .9s の後）止める。回っている間に絵が固まらないように。閉じるときはすぐ流す
+    // transitionend は使わない：閉じてすぐ開き直すと、ふたがまだ動いていないので発火せず、隠れた映像が流れ続ける
+    let coverTimer = 0;
+    new MutationObserver(() => {
+      clearTimeout(coverTimer);
+      covered = false;
+      sync();
+      if (!album.classList.contains('is-open')) return;
+      coverTimer = window.setTimeout(() => {
+        covered = true;
+        sync();
+      }, reduce.matches ? 0 : 1000);
+    }).observe(album, { attributeFilter: ['class'] });
+  }
 </script>
 
 <style>
@@ -342,6 +397,9 @@ const alts = {
   .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; container-type: inline-size; }
   .front { background: var(--ink); box-shadow: 0 18px 40px rgba(11,13,20,.28); }
   .front img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* 映像は静止画にぴったり重ねる。帯より前に書いてあるので帯は映像の上に出る。流れるまでは透明（下の静止画が見える） */
+  .front video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+  .front video.is-playing { opacity: 1; }
   .back {
     transform: rotateY(180deg);
     background: var(--paper); color: var(--ink); border: 1px solid #e3e5ea;
